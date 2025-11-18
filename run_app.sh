@@ -1,0 +1,5 @@
+#!/bin/bash
+echo "Starting DCGAN Landscape Generator App..."
+echo ""
+streamlit run app.py
+
