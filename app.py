@@ -387,6 +387,8 @@ elif page == "🎨 Generate Images":
             
             checkpoint = torch.load(gen_path, map_location=device)
             generator.load_state_dict(checkpoint['generator_state_dict'])
+            # Make sure model is on the selected device and in eval mode
+            generator.to(device)
             generator.eval()
             st.session_state.generator = generator
             st.success("✅ Model loaded successfully!")
@@ -405,6 +407,22 @@ elif page == "🎨 Generate Images":
     
     if st.button("🎨 Generate Images", type="primary", use_container_width=True):
         generator = st.session_state.generator
+        # Ensure generator is on the same device as the noise tensor
+        try:
+            generator.to(device)
+        except Exception:
+            # If moving fails for some reason, re-instantiate and load from checkpoint
+            with st.spinner("Moving model to device failed, reloading checkpoint..."):
+                generator = Generator(
+                    latent_dim=config.LATENT_DIM,
+                    gen_features=config.GEN_FEATURES,
+                    channels=config.CHANNELS
+                ).to(device)
+                checkpoint = torch.load(gen_path, map_location=device)
+                generator.load_state_dict(checkpoint['generator_state_dict'])
+                generator.to(device)
+                generator.eval()
+                st.session_state.generator = generator
         
         # Set seed if requested
         if use_seed and seed > 0:
